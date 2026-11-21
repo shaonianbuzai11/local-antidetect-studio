@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LocalAntiDetect Studio — 多账号固定 IP 隔离工作台</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #263349;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+      font-size: 14px;
+    }
+    /* Sidebar */
+    .sidebar {
+      width: 230px;
+      background: #0b1220;
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .brand {
+      padding: 6px 10px 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .brand h1 { font-size: 16px; font-weight: 700; color: #fff; }
+    .brand p { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all .15s;
+    }
+    .nav-btn:hover { background: var(--panel); color: #fff; }
+    .nav-btn.active { background: var(--primary); color: #fff; font-weight: 600; }
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Main */
+    .main { flex: 1; padding: 24px 28px; overflow-y: auto; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(150px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-val { font-size: 24px; font-weight: 700; margin-top: 6px; }
+    .stat-val.green { color: var(--success); }
+    .stat-val.amber { color: var(--warning); }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    input[type="text"], input[type="number"], input[type="password"], select, textarea {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 11px;
+      border-radius: 7px;
+      font-size: 13px;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+
+    .btn {
+      border: none;
+      padding: 8px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: opacity .15s, background .15s;
+    }
+    .btn:hover { opacity: .9; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); color: #042f2e; font-weight: 600; }
+    .btn-warning { background: var(--warning); color: #271a04; font-weight: 600; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    /* Table */
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    th {
+      background: #162033;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge-blue { background: rgba(59,130,246,.2); color: #60a5fa; }
+    .badge-green { background: rgba(16,185,129,.2); color: #34d399; }
+    .badge-amber { background: rgba(245,158,11,.2); color: #fbbf24; }
+    .badge-red { background: rgba(239,68,68,.2); color: #f87171; }
+    .badge-gray { background: rgba(148,163,184,.18); color: #cbd5e1; }
+
+    .sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .empty { text-align: center; padding: 48px 20px; color: var(--muted); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2,6,23,.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .modal-header h2 { font-size: 17px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label { font-size: 12px; color: var(--muted); }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      background: #1e293b;
+      border: 1px solid var(--primary);
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(0,0,0,.4);
+      z-index: 100;
+      display: none;
+      max-width: 380px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>AntiDetect Studio</h1>
+      <p>本地多账号固定 IP 隔离台</p>
+    </div>
+    <button class="nav-btn active" data-view="accounts" onclick="switchView('accounts')">账号环境管理</button>
+    <button class="nav-btn" data-view="proxies" onclick="switchView('proxies')">代理节点池</button>
+    <button class="nav-btn" data-view="publish" onclick="switchView('publish')">内容自动分发</button>
+    <button class="nav-btn" data-view="logs" onclick="switchView('logs')">启动日志</button>
+    <button class="nav-btn" data-view="settings" onclick="switchView('settings')">系统设置</button>
+    <div class="sidebar-footer">
+      <div>本地运行 · 数据不上传云端</div>
+      <div id="browserBadge" style="margin-top:6px;">检测浏览器中...</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">账号环境总数</div>
+        <div class="stat-val" id="statAccounts">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">运行中窗口</div>
+        <div class="stat-val green" id="statRunning">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">可用代理节点</div>
+        <div class="stat-val" id="statProxies">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">同平台 IP 冲突</div>
+        <div class="stat-val amber" id="statConflicts">0</div>
+      </div>
+    </div>
+
+    <!-- View: Accounts -->
+    <section id="view-accounts">
+      <div class="toolbar">
+        <div class="tabs" id="regionTabs">
+          <button class="tab active" data-region="ALL" onclick="setRegionFilter('ALL')">全部地区</button>
+          <button class="tab" data-region="CN" onclick="setRegionFilter('CN')">中国大陆</button>
+          <button class="tab" data-region="NA" onclick="setRegionFilter('NA')">北美 (US/CA)</button>
+          <button class="tab" data-region="EU" onclick="setRegionFilter('EU')">欧洲 (UK/DE/FR)</button>
+          <button class="tab" data-region="OTHER" onclick="setRegionFilter('OTHER')">其他地区</button>
+        </div>
+        <div class="actions">
+          <input type="text" id="accountSearch" placeholder="搜索账号 / 平台 / IP..." oninput="renderAccounts()" />
+          <button class="btn btn-ghost" onclick="autoMatchProxies()">一键智能匹配 IP</button>
+          <button class="btn btn-primary" onclick="openAccountModal()">+ 新建账号环境</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>账号名称 / 平台</th>
+              <th>目标地区</th>
+              <th>固定绑定代理 & 出口 IP</th>
+              <th>时区 / 语言 / WebRTC</th>
+              <th>状态</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="accountsTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- View: Proxies -->
+    <section id="view-proxies" class="hidden">
+      <div class="toolbar">
+        <h2 style="font-size:18px;">代理 / 节点池</h2>
+        <div class="actions">
+          <button class="btn btn-ghost" onclick="checkAllProxies()">全部测活 & 识别归属地</button>
+          <button class="btn btn-ghost" onclick="openBatchProxyModal()">批量导入节点</button>
+          <button class="btn btn-primary" onclick="openProxyModal()">+ 添加单个代理</button>
+        </div>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>节点名称 / 协议</th>
+              <th>代理地址</th>
+              <th>归属地区 & 出口 IP</th>
+              <th>延迟 / 状态</th>
+              <th>已绑定账号</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="proxiesTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    
+    <!-- View: Publish -->
+    <section id="view-publish" class="hidden">
+      <div class="toolbar">
+        <h2 style="font-size:18px;">多平台内容自动分发（严格走账号固定绑定 IP）</h2>
+        <span class="badge" id="pwStatusBadge">检测自动分发引擎中...</span>
+      </div>
+      <div style="display:grid; grid-template-columns: 1.1fr 0.9fr; gap:16px;">
+        <div class="card" style="padding:18px;">
+          <div class="form-group">
+            <label>本地素材文件夹（扫描视频/图片/音频/文案脚本）</label>
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="pubFolder" placeholder="例如: E:\\content_inbox" style="flex:1;" />
+              <button class="btn btn-ghost" onclick="scanFolder()">扫描文件夹</button>
+            </div>
+            <div id="scannedFilesBox" style="margin-top:8px; display:flex; flex-wrap:wrap; gap:6px;"></div>
+          </div>
+          <div class="form-group">
+            <label>核心主题 / 原始参考标题</label>
+            <input type="text" id="pubTitle" placeholder="输入作品标题..." />
+          </div>
+          <div class="form-group">
+            <label>正文 / 描述</label>
+            <textarea id="pubBody" rows="4" placeholder="输入正文或视频描述..."></textarea>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>话题标签（空格分隔）</label>
+              <input type="text" id="pubTags" placeholder="#出海运营 #日常分享" />
+            </div>
+            <div class="form-group">
+              <label>本地视频或图片路径（绝对路径，如 E:\\videos\\01.mp4）</label>
+              <input type="text" id="pubMedia" placeholder="E:\\videos\\01.mp4" />
+            </div>
+            <div class="form-group">
+              <label>分发动作模式</label>
+              <select id="pubMode">
+                <option value="draft">自动上传并存草稿（推荐，安全可控）</option>
+                <option value="publish">全自动填充并点击发布</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>错峰间隔（秒，防矩阵同时爆发）</label>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <input type="number" id="pubMinDelay" value="20" style="width:80px;" />
+                <span>~</span>
+                <input type="number" id="pubMaxDelay" value="60" style="width:80px;" />
+              </div>
+            </div>
+          </div>
+          <div class="form-group" style="flex-direction:row; align-items:center; gap:8px; margin-top:4px;">
+            <input type="checkbox" id="pubRequireProxy" checked />
+            <label for="pubRequireProxy" style="margin:0;">强制要求：未绑定固定代理 IP 的账号自动跳过（防止走错本地 IP）</label>
+          </div>
+          <div style="display:flex; gap:10px; margin-top:14px;">
+            <button class="btn btn-warning" onclick="aiGenerateAll()">AI 按平台生成差异化文案</button>
+            <button class="btn btn-primary" onclick="startPublishBatch()">开始固定 IP 分发</button>
+            <button class="btn btn-danger" onclick="stopPublishBatch()">停止任务</button>
+          </div>
+        </div>
+
+        <div class="card" style="padding:18px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <strong>选择分发目标账号</strong>
+            <button class="btn btn-ghost btn-sm" onclick="toggleAllPubAccounts()">全选 / 取消</button>
+          </div>
+          <div id="pubAccountList" style="max-height:220px; overflow-y:auto; display:flex; flex-direction:column; gap:8px;"></div>
+          <div style="margin-top:12px; border-top:1px solid var(--border); padding-top:10px;">
+            <strong style="font-size:13px;">AI 差异化文案预览（可单独微调）</strong>
+            <div id="aiPreviewList" style="max-height:190px; overflow-y:auto; margin-top:8px; display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <table>
+          <thead>
+            <tr>
+              <th>账号</th>
+              <th>平台</th>
+              <th>锁定固定代理</th>
+              <th>状态</th>
+              <th>进度详情</th>
+              <th>更新时间</th>
+            </tr>
+          </thead>
+          <tbody id="publishJobsTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- View: Logs -->
+    <section id="view-logs" class="hidden">
+      <div class="toolbar">
+        <h2 style="font-size:18px;">环境启动与 IP 审计日志</h2>
+        <button class="btn btn-ghost" onclick="loadState()">刷新日志</button>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>时间</th>
+              <th>账号</th>
+              <th>使用代理</th>
+              <th>记录出口 IP</th>
+              <th>结果</th>
+              <th>详情</th>
+            </tr>
+          </thead>
+          <tbody id="logsTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- View: Settings -->
+    <section id="view-settings" class="hidden">
+      <div class="card" style="padding:22px; max-width:680px;">
+        <h2 style="font-size:18px; margin-bottom:16px;">系统环境设置</h2>
+        <div class="form-group">
+          <label>Chrome / Edge 浏览器可执行文件路径（留空则自动检测）</label>
+          <input type="text" id="settingBrowserPath" placeholder="例如: C:\Program Files\Google\Chrome\Application\chrome.exe" />
+          <div class="sub" id="detectedBrowserText"></div>
+        </div>
+        <div class="form-group">
+          <label>独立环境配置文件存储目录（Cookie / 登录态隔离目录）</label>
+          <input type="text" id="settingProfilesDir" readonly />
+        </div>
+        <div class="form-group">
+          <label>额外加载的浏览器扩展目录（如 Muse 等，多个路径用逗号分隔，留空仅加载内置防关联插件）</label>
+          <input type="text" id="settingExtraExts" placeholder="例如: E:\extensions\muse" />
+        </div>
+        <div class="form-group">
+          <label>AI 模型 API Base URL（支持 DeepSeek / OpenAI / 通义千问 / 本地 Ollama）</label>
+          <input type="text" id="settingAiUrl" placeholder="https://api.deepseek.com/v1" />
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>AI API Key（本地 Ollama 可留空）</label>
+            <input type="password" id="settingAiKey" placeholder="sk-..." />
+          </div>
+          <div class="form-group">
+            <label>模型名称</label>
+            <input type="text" id="settingAiModel" placeholder="deepseek-chat" />
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:14px;">
+          <button class="btn btn-primary" onclick="saveSettings()">保存设置</button>
+          <button class="btn btn-ghost" onclick="exportBackup()">导出配置备份 (JSON)</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Account Modal -->
+  <div class="modal-backdrop" id="accountModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="accountModalTitle">新建账号环境</h2>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('accountModal')">关闭</button>
+      </div>
+      <input type="hidden" id="accId" />
+      <div class="form-grid">
+        <div class="form-group">
+          <label>账号名称 *</label>
+          <input type="text" id="accName" placeholder="例如：TikTok-北美主号01" />
+        </div>
+        <div class="form-group">
+          <label>所属平台</label>
+          <select id="accPlatform">
+            <option value="TikTok">TikTok</option>
+            <option value="YouTube">YouTube</option>
+            <option value="Instagram">Instagram</option>
+            <option value="X (Twitter)">X (Twitter)</option>
+            <option value="Facebook">Facebook</option>
+            <option value="抖音">抖音</option>
+            <option value="小红书">小红书</option>
+            <option value="Bilibili">Bilibili</option>
+            <option value="视频号">视频号</option>
+            <option value="公众号">公众号</option>
+            <option value="小宇宙">小宇宙</option>
+            <option value="喜马拉雅">喜马拉雅</option>
+            <option value="知识星球">知识星球</option>
+            <option value="微博">微博</option>
+            <option value="知乎">知乎</option>
+            <option value="其他">其他</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>目标运营地区</label>
+          <select id="accRegion" onchange="syncRegionDefaults()">
+            <option value="US">北美 - 美国 (US)</option>
+            <option value="CA">北美 - 加拿大 (CA)</option>
+            <option value="UK">欧洲 - 英国 (UK)</option>
+            <option value="DE">欧洲 - 德国 (DE)</option>
+            <option value="FR">欧洲 - 法国 (FR)</option>
+            <option value="EU">欧洲 - 通用 (EU)</option>
+            <option value="CN">中国大陆 (CN)</option>
+            <option value="JP">日本 (JP)</option>
+            <option value="SG">新加坡 (SG)</option>
+            <option value="OTHER">其他地区</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>固定绑定代理 IP</label>
+          <select id="accProxyId"></select>
+        </div>
+        <div class="form-group">
+          <label>环境时区 (应与 IP 地区一致)</label>
+          <input type="text" id="accTimezone" value="America/New_York" />
+        </div>
+        <div class="form-group">
+          <label>浏览器语言 (Locale)</label>
+          <input type="text" id="accLocale" value="en-US" />
+        </div>
+        <div class="form-group">
+          <label>屏幕分辨率</label>
+          <select id="accRes">
+            <option value="1440x900">1440x900</option>
+            <option value="1920x1080">1920x1080</option>
+            <option value="1366x768">1366x768</option>
+            <option value="1280x800">1280x800</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>启动默认打开网址</label>
+          <input type="text" id="accTargetUrl" placeholder="例如 https://www.tiktok.com/" />
+        </div>
+        <div class="form-group full">
+          <label>备注</label>
+          <input type="text" id="accNotes" placeholder="账号用途或分发排期说明" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal('accountModal')">取消</button>
+        <button class="btn btn-primary" onclick="saveAccount()">保存环境</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Proxy Modal -->
+  <div class="modal-backdrop" id="proxyModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>添加代理节点</h2>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('proxyModal')">关闭</button>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>节点名称</label>
+          <input type="text" id="pxName" placeholder="例如：美国洛杉矶住宅IP-01" />
+        </div>
+        <div class="form-group">
+          <label>协议类型</label>
+          <select id="pxProto">
+            <option value="socks5">SOCKS5</option>
+            <option value="http">HTTP</option>
+            <option value="https">HTTPS</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>主机 / IP *（本地 Clash/v2ray 填 127.0.0.1）</label>
+          <input type="text" id="pxHost" placeholder="127.0.0.1 或代理IP" />
+        </div>
+        <div class="form-group">
+          <label>端口 *</label>
+          <input type="number" id="pxPort" placeholder="7890" />
+        </div>
+        <div class="form-group">
+          <label>用户名（无则留空）</label>
+          <input type="text" id="pxUser" />
+        </div>
+        <div class="form-group">
+          <label>密码（无则留空）</label>
+          <input type="password" id="pxPass" />
+        </div>
+        <div class="form-group full">
+          <label>预设地区（测活时会自动校准）</label>
+          <select id="pxRegion">
+            <option value="US">美国 (US)</option>
+            <option value="CA">加拿大 (CA)</option>
+            <option value="UK">英国 (UK)</option>
+            <option value="DE">德国 (DE)</option>
+            <option value="FR">法国 (FR)</option>
+            <option value="CN">中国大陆 (CN)</option>
+            <option value="JP">日本 (JP)</option>
+            <option value="SG">新加坡 (SG)</option>
+            <option value="OTHER">其他</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal('proxyModal')">取消</button>
+        <button class="btn btn-primary" onclick="saveProxy()">保存代理</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Batch Proxy Modal -->
+  <div class="modal-backdrop" id="batchProxyModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>批量导入代理 / 节点</h2>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('batchProxyModal')">关闭</button>
+      </div>
+      <div class="form-group">
+        <label>默认地区</label>
+        <select id="batchRegion">
+          <option value="US">美国 (US)</option>
+          <option value="CN">中国大陆 (CN)</option>
+          <option value="UK">英国 (UK)</option>
+          <option value="DE">德国 (DE)</option>
+          <option value="OTHER">其他 (自动测活识别)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>每行一条代理，支持 socks5://user:pass@ip:port、http://ip:port、ip:port:user:pass、127.0.0.1:7890 #备注</label>
+        <textarea id="batchProxyText" rows="7" placeholder="socks5://user:pass@1.2.3.4:1080 #北美节点1&#10;http://127.0.0.1:7890 #本地Clash美国节点&#10;5.6.7.8:8080:myuser:mypwd #欧洲节点1"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal('batchProxyModal')">取消</button>
+        <button class="btn btn-primary" onclick="submitBatchProxies()">开始导入</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let STATE = { accounts: [], proxies: [], logs: [], regions: {}, settings: {} };
+    let REGION_FILTER = "ALL";
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 3200);
+    }
+
+    async function api(url, method = "GET", body = null) {
+      const opts = { method, headers: { "Content-Type": "application/json" } };
+      if (body !== null) opts.body = JSON.stringify(body);
+      const res = await fetch(url, opts);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "请求失败");
+      return data;
+    }
+
+    async function loadState() {
+      STATE = await api("/api/state");
+      renderStats();
+      renderAccounts();
+      renderProxies();
+      renderPublishView();
+      renderLogs();
+      renderSettings();
+    }
+
+    function renderStats() {
+      const running = STATE.accounts.filter(a => a.running).length;
+      const activePx = STATE.proxies.filter(p => p.status !== "error").length;
+      const conflicts = STATE.accounts.filter(a => a.ip_conflict).length;
+      document.getElementById("statAccounts").textContent = STATE.accounts.length;
+      document.getElementById("statRunning").textContent = running;
+      document.getElementById("statProxies").textContent = activePx;
+      document.getElementById("statConflicts").textContent = conflicts;
+      const b = STATE.settings.detected_browser;
+      document.getElementById("browserBadge").textContent = b ? "内核已就绪" : "未检测到浏览器";
+    }
+
+    function switchView(name) {
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.view === name);
+      });
+      ["accounts", "proxies", "publish", "logs", "settings"].forEach(v => {
+        document.getElementById("view-" + v).classList.toggle("hidden", v !== name);
+      });
+    }
+
+    function setRegionFilter(region) {
+      REGION_FILTER = region;
+      document.querySelectorAll("#regionTabs .tab").forEach(t => {
+        t.classList.toggle("active", t.dataset.region === region);
+      });
+      renderAccounts();
+    }
+
+    function matchRegion(accRegion) {
+      if (REGION_FILTER === "ALL") return true;
+      if (REGION_FILTER === "CN") return accRegion === "CN";
+      if (REGION_FILTER === "NA") return ["US", "CA"].includes(accRegion);
+      if (REGION_FILTER === "EU") return ["UK", "DE", "FR", "EU"].includes(accRegion);
+      return !["CN", "US", "CA", "UK", "DE", "FR", "EU"].includes(accRegion);
+    }
+
+    function renderAccounts() {
+      const q = (document.getElementById("accountSearch").value || "").trim().toLowerCase();
+      const rows = STATE.accounts.filter(a => {
+        if (!matchRegion(a.region)) return false;
+        if (!q) return true;
+        return (
+          a.name.toLowerCase().includes(q) ||
+          a.platform.toLowerCase().includes(q) ||
+          (a.proxy_exit_ip || "").toLowerCase().includes(q) ||
+          (a.proxy_name || "").toLowerCase().includes(q)
+        );
+      });
+
+      const tbody = document.getElementById("accountsTbody");
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty">暂无匹配账号环境，点击右上角「+ 新建账号环境」开始创建。</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(a => {
+        const regInfo = STATE.regions[a.region] || { country_name: a.region };
+        const proxyHtml = a.proxy_id
+          ? `<div><strong>${esc(a.proxy_name || "")}</strong> ${a.ip_conflict ? '<span class="badge badge-amber">同平台IP冲突</span>' : ''}</div>
+             <div class="sub">${esc(a.proxy_protocol)}://${esc(a.proxy_host)}:${a.proxy_port} ${a.proxy_exit_ip ? '· 出口 ' + esc(a.proxy_exit_ip) : ''}</div>`
+          : `<span class="badge badge-gray">未绑定固定 IP</span>`;
+
+        const statusHtml = a.running
+          ? `<span class="badge badge-green">运行中</span>`
+          : `<span class="badge badge-gray">未启动</span>`;
+
+        const actionBtn = a.running
+          ? `<button class="btn btn-danger btn-sm" onclick="stopAccount(${a.id})">停止</button>`
+          : `<button class="btn btn-success btn-sm" onclick="launchAccount(${a.id})">启动环境</button>`;
+
+        return `<tr>
+          <td><strong>${esc(a.name)}</strong><div class="sub">${esc(a.platform)}</div></td>
+          <td><span class="badge badge-blue">${esc(regInfo.country_name)} (${esc(a.region)})</span></td>
+          <td>${proxyHtml}</td>
+          <td><div>${esc(a.timezone)}</div><div class="sub">${esc(a.locale)} · WebRTC 防泄露</div></td>
+          <td>${statusHtml}</td>
+          <td>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              ${actionBtn}
+              <button class="btn btn-ghost btn-sm" onclick="openAccountModal(${a.id})">编辑</button>
+              <button class="btn btn-ghost btn-sm" onclick="deleteAccount(${a.id})">删除</button>
+            </div>
+          </td>
+        </tr>`;
+      }).join("");
+    }
+
+    function renderProxies() {
+      const tbody = document.getElementById("proxiesTbody");
+      if (!STATE.proxies.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty">代理池为空，请先添加或批量导入您的代理节点。</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = STATE.proxies.map(p => {
+        const statusBadge = p.status === "active"
+          ? `<span class="badge badge-green">可用 ${p.latency_ms}ms</span>`
+          : p.status === "error"
+            ? `<span class="badge badge-red">连接失败</span>`
+            : `<span class="badge badge-gray">未检测</span>`;
+        return `<tr>
+          <td><strong>${esc(p.name)}</strong><div class="sub">${esc(p.protocol.toUpperCase())}</div></td>
+          <td>${esc(p.host)}:${p.port}<div class="sub">${p.username ? '含账密认证' : '无认证'}</div></td>
+          <td><span class="badge badge-blue">${esc(p.country_name || p.region)}</span><div class="sub">${esc(p.exit_ip || '未识别出口 IP')} ${p.city ? '· ' + esc(p.city) : ''}</div></td>
+          <td>${statusBadge}<div class="sub">${esc(p.last_checked_at || '')}</div></td>
+          <td>${p.bound_count || 0} 个账号</td>
+          <td>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-ghost btn-sm" onclick="checkProxy(${p.id})">测活</button>
+              <button class="btn btn-ghost btn-sm" onclick="deleteProxy(${p.id})">删除</button>
+            </div>
+          </td>
+        </tr>`;
+      }).join("");
+    }
+
+    function renderLogs() {
+      const tbody = document.getElementById("logsTbody");
+      if (!STATE.logs.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty">暂无启动记录。</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = STATE.logs.map(l => `<tr>
+        <td>${esc(l.created_at)}</td>
+        <td>${esc(l.account_name)}</td>
+        <td>${esc(l.proxy_label)}</td>
+        <td>${esc(l.exit_ip || '-')}</td>
+        <td><span class="badge ${l.status === 'launched' ? 'badge-green' : 'badge-red'}">${esc(l.status)}</span></td>
+        <td class="sub">${esc(l.message)}</td>
+      </tr>`).join("");
+    }
+
+    function renderSettings() {
+      const settingsVisible = !document.getElementById("view-settings").classList.contains("hidden");
+      if (!window._settingsLoaded || !settingsVisible) {
+        document.getElementById("settingBrowserPath").value = STATE.settings.browser_executable || "";
+      document.getElementById("detectedBrowserText").textContent = STATE.settings.detected_browser
+        ? "当前生效内核: " + STATE.settings.detected_browser
+        : "未检测到本机 Chrome/Edge，请手动填写路径";
+      document.getElementById("settingProfilesDir").value = STATE.settings.profiles_dir || "";
+      document.getElementById("settingAiUrl").value = STATE.settings.ai_base_url || "";
+      document.getElementById("settingAiKey").value = STATE.settings.ai_api_key || "";
+      document.getElementById("settingAiModel").value = STATE.settings.ai_model || "";
+        document.getElementById("settingExtraExts").value = STATE.settings.extra_extensions || "";
+        window._settingsLoaded = true;
+      }
+      if (!document.getElementById("pubFolder").value && STATE.settings.content_folder) {
+        document.getElementById("pubFolder").value = STATE.settings.content_folder;
+      }
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    function populateProxySelect(selectedId) {
+      const sel = document.getElementById("accProxyId");
+      sel.innerHTML = `<option value="">-- 不绑定 (直连) --</option>` + STATE.proxies.map(p => {
+        const label = `[${p.region}] ${p.name} (${p.exit_ip || p.host + ':' + p.port})`;
+        return `<option value="${p.id}" ${String(p.id) === String(selectedId) ? "selected" : ""}>${esc(label)}</option>`;
+      }).join("");
+    }
+
+    function syncRegionDefaults() {
+      const reg = document.getElementById("accRegion").value;
+      const d = STATE.regions[reg];
+      if (d) {
+        document.getElementById("accTimezone").value = d.timezone;
+        document.getElementById("accLocale").value = d.locale;
+      }
+    }
+
+    function openAccountModal(id = null) {
+      document.getElementById("accId").value = id || "";
+      document.getElementById("accountModalTitle").textContent = id ? "编辑账号环境" : "新建账号环境";
+      if (id) {
+        const a = STATE.accounts.find(x => x.id === id);
+        document.getElementById("accName").value = a.name;
+        document.getElementById("accPlatform").value = a.platform;
+        document.getElementById("accRegion").value = a.region;
+        document.getElementById("accTimezone").value = a.timezone;
+        document.getElementById("accLocale").value = a.locale;
+        document.getElementById("accRes").value = a.screen_res || "1440x900";
+        document.getElementById("accTargetUrl").value = a.target_url || "";
+        document.getElementById("accNotes").value = a.notes || "";
+        populateProxySelect(a.proxy_id || "");
+      } else {
+        document.getElementById("accName").value = "";
+        document.getElementById("accRegion").value = "US";
+        syncRegionDefaults();
+        document.getElementById("accTargetUrl").value = "";
+        document.getElementById("accNotes").value = "";
+        populateProxySelect("");
+      }
+      openModal("accountModal");
+    }
+
+    async function saveAccount() {
+      const id = document.getElementById("accId").value;
+      const payload = {
+        name: document.getElementById("accName").value.trim(),
+        platform: document.getElementById("accPlatform").value,
+        region: document.getElementById("accRegion").value,
+        proxy_id: document.getElementById("accProxyId").value || null,
+        timezone: document.getElementById("accTimezone").value.trim(),
+        locale: document.getElementById("accLocale").value.trim(),
+        screen_res: document.getElementById("accRes").value,
+        target_url: document.getElementById("accTargetUrl").value.trim(),
+        notes: document.getElementById("accNotes").value.trim(),
+      };
+      if (!payload.name) return toast("请输入账号名称");
+      try {
+        if (id) await api(`/api/accounts/${id}`, "PUT", payload);
+        else await api("/api/accounts", "POST", payload);
+        closeModal("accountModal");
+        toast("账号环境已保存");
+        await loadState();
+      } catch (e) { toast(e.message); }
+    }
+
+    async function launchAccount(id) {
+      try {
+        const res = await api(`/api/accounts/${id}/launch`, "POST", {});
+        toast(`环境已启动 (PID: ${res.pid})`);
+        await loadState();
+      } catch (e) { toast("启动失败: " + e.message); }
+    }
+
+    async function stopAccount(id) {
+      await api(`/api/accounts/${id}/stop`, "POST", {});
+      toast("已关闭浏览器环境");
+      await loadState();
+    }
+
+    async function deleteAccount(id) {
+      if (!confirm("确定删除该账号环境吗？（不会删除代理节点）")) return;
+      await api(`/api/accounts/${id}`, "DELETE");
+      toast("已删除账号环境");
+      await loadState();
+    }
+
+    async function autoMatchProxies() {
+      const res = await api("/api/accounts/auto-match", "POST", {});
+      toast(`匹配完成：成功绑定 ${res.matched} 个，未匹配 ${res.unmatched} 个`);
+      await loadState();
+    }
+
+    function openProxyModal() { openModal("proxyModal"); }
+    function openBatchProxyModal() { openModal("batchProxyModal"); }
+
+    async function saveProxy() {
+      const payload = {
+        name: document.getElementById("pxName").value.trim(),
+        protocol: document.getElementById("pxProto").value,
+        host: document.getElementById("pxHost").value.trim(),
+        port: Number(document.getElementById("pxPort").value),
+        username: document.getElementById("pxUser").value.trim(),
+        password: document.getElementById("pxPass").value,
+        region: document.getElementById("pxRegion").value,
+      };
+      if (!payload.host || !payload.port) return toast("请填写主机地址和端口");
+      try {
+        await api("/api/proxies", "POST", payload);
+        closeModal("proxyModal");
+        toast("代理节点已添加");
+        await loadState();
+      } catch (e) { toast(e.message); }
+    }
+
+    async function submitBatchProxies() {
+      const text = document.getElementById("batchProxyText").value;
+      const default_region = document.getElementById("batchRegion").value;
+      const res = await api("/api/proxies/batch", "POST", { text, default_region });
+      closeModal("batchProxyModal");
+      toast(`成功导入 ${res.created} 条代理${res.errors.length ? `，${res.errors.length} 条格式有误` : ""}`);
+      await loadState();
+    }
+
+    async function checkProxy(id) {
+      toast("正在通过代理检测出口 IP...");
+      const res = await api(`/api/proxies/${id}/check`, "POST", {});
+      toast(res.ok ? `测活成功: ${res.exit_ip} (${res.country_name}, ${res.latency_ms}ms)` : `测活失败: ${res.error}`);
+      await loadState();
+    }
+
+    async function checkAllProxies() {
+      toast("正在批量检测所有代理，请稍候...");
+      const res = await api("/api/proxies/check-all", "POST", {});
+      toast(`已完成 ${res.checked} 个节点测活`);
+      await loadState();
+    }
+
+    async function deleteProxy(id) {
+      if (!confirm("确定删除该代理节点吗？")) return;
+      await api(`/api/proxies/${id}`, "DELETE");
+      toast("代理节点已删除");
+      await loadState();
+    }
+
+    async function saveSettings() {
+      await api("/api/settings", "POST", {
+        browser_executable: document.getElementById("settingBrowserPath").value.trim(),
+        ai_base_url: document.getElementById("settingAiUrl").value.trim(),
+        ai_api_key: document.getElementById("settingAiKey").value.trim(),
+        ai_model: document.getElementById("settingAiModel").value.trim(),
+        extra_extensions: document.getElementById("settingExtraExts").value.trim(),
+      });
+      toast("设置已保存");
+      window._settingsLoaded = false;
+      await loadState();
+    }
+
+    async function exportBackup() {
+      const data = await api("/api/export");
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "antidetect_studio_backup.json";
+      a.click();
+    }
+
+    
+    
+    let AI_GENERATED = {};
+    async function scanFolder() {
+      const folder = document.getElementById("pubFolder").value.trim();
+      if (!folder) return toast("请输入本地素材文件夹路径");
+      try {
+        const res = await api("/api/content/scan", "POST", { folder });
+        const box = document.getElementById("scannedFilesBox");
+        const items = [
+          ...res.media_files.map(f => ({ ...f, kind: "media" })),
+          ...res.text_files.map(f => ({ ...f, kind: "text" })),
+        ];
+        if (!items.length) {
+          box.innerHTML = `<span class="sub">该文件夹下未找到视频/图片/音频/txt文件</span>`;
+          return;
+        }
+        window._scannedItems = items;
+        box.innerHTML = items.map((f, idx) =>
+          `<button class="btn btn-ghost btn-sm" onclick="pickScannedFile(${idx})">${f.kind === "media" ? "媒体" : "文案"}: ${esc(f.name)}</button>`
+        ).join("");
+        toast(`扫描到 ${res.media_files.length} 个媒体文件、${res.text_files.length} 个文案文件`);
+      } catch (e) { toast(e.message); }
+    }
+
+    function pickScannedFile(idx) {
+      const f = (window._scannedItems || [])[idx];
+      if (!f) return;
+      if (f.kind === "media") {
+        document.getElementById("pubMedia").value = f.path;
+        if (!document.getElementById("pubTitle").value) {
+          document.getElementById("pubTitle").value = f.name.replace(/\.[^.]+$/, "");
+        }
+        toast("已选中上传媒体: " + f.name);
+      } else {
+        document.getElementById("pubBody").value = f.preview || "";
+        toast("已载入文案参考: " + f.name);
+      }
+    }
+
+    async function aiGenerateAll() {
+      const account_ids = Array.from(document.querySelectorAll(".pub-acc-chk:checked")).map(el => Number(el.value));
+      if (!account_ids.length) return toast("请先在右侧勾选要分发的账号");
+      toast("AI 正在按各个平台风格生成差异化文案，请稍候...");
+      try {
+        const res = await api("/api/ai/generate", "POST", {
+          account_ids,
+          source_title: document.getElementById("pubTitle").value,
+          source_text: document.getElementById("pubBody").value,
+        });
+        AI_GENERATED = res.generated || {};
+        renderAiPreviews();
+        toast("已为每个勾选账号生成专属差异化文案");
+      } catch (e) { toast("AI 生成失败: " + e.message); }
+    }
+
+    function renderAiPreviews() {
+      const box = document.getElementById("aiPreviewList");
+      const entries = Object.entries(AI_GENERATED);
+      if (!entries.length) {
+        box.innerHTML = `<div class="sub">尚未生成，点击「AI 按平台生成差异化文案」即可按各平台风格自动改写。</div>`;
+        return;
+      }
+      box.innerHTML = entries.map(([aid, item]) => {
+        const acc = STATE.accounts.find(a => String(a.id) === String(aid)) || { name: aid, platform: "" };
+        return `<div style="background:#0f172a; padding:8px; border-radius:7px; border:1px solid var(--border);">
+          <div style="font-size:12px; margin-bottom:4px;"><strong>${esc(acc.name)}</strong> <span class="badge badge-blue">${esc(acc.platform)}</span></div>
+          <input type="text" value="${esc(item.title)}" onchange="AI_GENERATED['${aid}'].title=this.value" style="width:100%; margin-bottom:4px; padding:5px 8px;" placeholder="标题" />
+          <textarea rows="2" onchange="AI_GENERATED['${aid}'].body=this.value" style="width:100%; padding:5px 8px;">${esc(item.body)}</textarea>
+          <input type="text" value="${esc(item.tags)}" onchange="AI_GENERATED['${aid}'].tags=this.value" style="width:100%; margin-top:4px; padding:5px 8px;" placeholder="标签" />
+        </div>`;
+      }).join("");
+    }
+
+    let _pubAllSelected = false;
+    function renderPublishView() {
+      const ready = STATE.settings.playwright_ready;
+      const badge = document.getElementById("pwStatusBadge");
+      badge.textContent = ready ? "自动分发引擎已就绪 (Playwright)" : "需先安装引擎: pip install playwright";
+      badge.className = "badge " + (ready ? "badge-green" : "badge-amber");
+
+      const checkedIds = new Set(
+        Array.from(document.querySelectorAll(".pub-acc-chk:checked")).map(el => el.value)
+      );
+      const listEl = document.getElementById("pubAccountList");
+      if (!STATE.accounts.length) {
+        listEl.innerHTML = `<div class="sub">请先在「账号环境管理」中创建账号。</div>`;
+      } else {
+        listEl.innerHTML = STATE.accounts.map(a => {
+          const px = a.proxy_id ? `${esc(a.proxy_name)} (${esc(a.proxy_exit_ip || a.proxy_host)})` : "未绑定代理";
+          const chk = checkedIds.has(String(a.id)) ? "checked" : "";
+          return `<label style="display:flex; align-items:center; justify-content:space-between; background:#0f172a; padding:8px 10px; border-radius:7px; border:1px solid var(--border); cursor:pointer;">
+            <span style="display:flex; align-items:center; gap:8px;">
+              <input type="checkbox" class="pub-acc-chk" value="${a.id}" ${chk} />
+              <strong>${esc(a.name)}</strong>
+              <span class="badge badge-blue">${esc(a.platform)}</span>
+            </span>
+            <span class="sub">${px}</span>
+          </label>`;
+        }).join("");
+      }
+
+      const jobs = STATE.publish_jobs || [];
+      const tbody = document.getElementById("publishJobsTbody");
+      if (!jobs.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty">暂无分发任务，填写左侧内容并勾选目标账号后即可启动。</td></tr>`;
+      } else {
+        tbody.innerHTML = jobs.map(j => {
+          const cls = j.status === "done" ? "badge-green" : j.status === "error" ? "badge-red" : j.status === "running" ? "badge-blue" : "badge-gray";
+          return `<tr>
+            <td><strong>${esc(j.account_name)}</strong></td>
+            <td>${esc(j.platform)}</td>
+            <td class="sub">${esc(j.proxy_label)}</td>
+            <td><span class="badge ${cls}">${esc(j.status)}</span></td>
+            <td class="sub">${esc(j.message)}</td>
+            <td class="sub">${esc(j.updated_at)}</td>
+          </tr>`;
+        }).join("");
+      }
+    }
+
+    function toggleAllPubAccounts() {
+      _pubAllSelected = !_pubAllSelected;
+      document.querySelectorAll(".pub-acc-chk").forEach(el => { el.checked = _pubAllSelected; });
+    }
+
+    async function startPublishBatch() {
+      const account_ids = Array.from(document.querySelectorAll(".pub-acc-chk:checked")).map(el => Number(el.value));
+      if (!account_ids.length) return toast("请至少勾选一个目标账号");
+      try {
+        const res = await api("/api/publish/start", "POST", {
+          account_ids,
+          title: document.getElementById("pubTitle").value,
+          body: document.getElementById("pubBody").value,
+          tags: document.getElementById("pubTags").value,
+          media_path: document.getElementById("pubMedia").value,
+          mode: document.getElementById("pubMode").value,
+          min_delay_sec: Number(document.getElementById("pubMinDelay").value || 20),
+          max_delay_sec: Number(document.getElementById("pubMaxDelay").value || 60),
+          require_proxy: document.getElementById("pubRequireProxy").checked,
+          per_account_content: AI_GENERATED,
+        });
+        toast(`已启动分发队列，共 ${res.queued} 个账号待执行`);
+        await loadState();
+      } catch (e) { toast(e.message); }
+    }
+
+    async function stopPublishBatch() {
+      await api("/api/publish/stop", "POST", {});
+      toast("已发送停止指令");
+      await loadState();
+    }
+
+    function esc(str) {
+      return String(str ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    loadState();
+    setInterval(loadState, 3000);
+  </script>
+</body>
+</html>

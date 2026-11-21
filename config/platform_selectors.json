@@ -1,0 +1,540 @@
+{
+  "TikTok": {
+    "publish_url": "https://www.tiktok.com/tiktokstudio/upload",
+    "media_kinds": [
+      "video"
+    ],
+    "schedule_min_lead_minutes": 15,
+    "schedule_max_ahead_hours": 240,
+    "login_indicators": [],
+    "file_input_selectors": [
+      "input[type=\"file\"]"
+    ],
+    "tab_switch_selectors": [],
+    "pre_upload_click_selectors": [],
+    "post_upload_click_selectors": [
+      "button:has-text(\"Got it\")",
+      "button:has-text(\"明白了\")"
+    ],
+    "upload_settle_ms": 25000,
+    "title_selectors": [],
+    "body_selectors": [
+      "div[contenteditable=\"true\"][data-text]",
+      "div[contenteditable=\"true\"]"
+    ],
+    "draft_btn_selectors": [
+      "button:has-text(\"Drafts\")"
+    ],
+    "publish_btn_selectors": [
+      "button:has-text(\"Post\")"
+    ],
+    "max_images": 1,
+    "supports_multi_image": false,
+    "page_ready_timeout_ms": 30000,
+    "schedule_mode": "auto",
+    "schedule_time_format": "%Y-%m-%d %H:%M",
+    "schedule_steps": [
+      {
+        "action": "js_click",
+        "value": "Got it",
+        "after_ms": 900,
+        "optional": true
+      },
+      {
+        "action": "js_click",
+        "value": "css:input[name=\"postSchedule\"][value=\"schedule\"]",
+        "after_ms": 1300
+      },
+      {
+        "action": "picker_open",
+        "selector": ".schedule-picker",
+        "after_ms": 1600
+      },
+      {
+        "action": "click",
+        "selector": ".DatePicker__day:text-is(\"{day_plain}\")",
+        "after_ms": 1200
+      },
+      {
+        "action": "picker_open",
+        "selector": ".schedule-picker >> nth=1",
+        "after_ms": 1600
+      },
+      {
+        "action": "click",
+        "selector": ".TimePicker__column >> nth=0 >> button:text-is(\"{hour}\")",
+        "after_ms": 700
+      },
+      {
+        "action": "click",
+        "selector": ".TimePicker__column >> nth=1 >> button:text-is(\"{minute}\")",
+        "after_ms": 900
+      }
+    ],
+    "schedule_submit_selectors": [],
+    "notes": "2026-11-19 21:10 真机实测（走代理 美国04，账号 Daily Cringe）：upload 页 input[type=file] 可 set_input_files 直接上传（2.16MB/30s 视频约 20s 完成）。【必做】上传后弹出「New editing features added」遮罩，button:has-text(\"Got it\") 必须点掉，否则 When to post 区域所有点击被拦截（表现为控件存在但点不动）——已配 post_upload_click_selectors。定时区结构：input[name=postSchedule][value=schedule] 单选切换；日期/时间都是 .schedule-picker（DOM 中 2 个，[0]=日期、[1]=时间），【关键手法】必须用 picker_open 点内部文字层才展开——直接点根节点无反应。日期面板 .DatePicker__panel/.DatePicker__day（格子文本无前导零，故用 {day_plain}），年月用 .DatePicker__titleMonth/.DatePicker__titleYear，翻月用 .DatePicker__nav。时间面板 .TimePicker__panel 内两个 .TimePicker__column：第 1 列小时 00-23，第 2 列分钟 00/05/…/55（5 分钟步进）。时区显示 (GMT-5) Local Time，不可在此改。⚠️ 提交按钮未配置：Post 点击会真实发布，本轮只验证到「时间已设好」，提交留待确认。"
+  },
+  "YouTube": {
+    "publish_url": "https://studio.youtube.com/",
+    "media_kinds": [
+      "video"
+    ],
+    "schedule_min_lead_minutes": 15,
+    "schedule_max_ahead_hours": 2160,
+    "login_indicators": [],
+    "file_input_selectors": [
+      "input[type=\"file\"]",
+      "input[name=\"Filedata\"]"
+    ],
+    "tab_switch_selectors": [],
+    "pre_upload_click_selectors": [
+      "button[aria-label=\"上传视频\"]",
+      "ytcp-upload-button button"
+    ],
+    "upload_settle_ms": 18000,
+    "title_selectors": [
+      "ytcp-social-suggestions-textbox#title-textarea #textbox",
+      "#textbox[aria-label*=\"title\" i]",
+      "#textbox"
+    ],
+    "body_selectors": [
+      "#description-textarea #textbox"
+    ],
+    "draft_btn_selectors": [],
+    "publish_btn_selectors": [
+      "ytcp-button#done-button"
+    ],
+    "max_images": 1,
+    "supports_multi_image": false,
+    "page_ready_timeout_ms": 30000,
+    "schedule_mode": "local",
+    "requires_manual_confirm": true,
+    "notes": "2026-11-19 20:50 真机实测（走代理 美国02，账号 daily cringe）：首页没有任何 file input（FILES=0），必须先点 button[aria-label=上传视频] 打开 ytcp-uploads-dialog，对话框内 input[type=file] 才存在，set_input_files 可直接传入（无需原生 chooser）。上传后自动进四步向导：详细信息→视频元素→检查→公开范围，标题框 ytcp-social-suggestions-textbox#title-textarea #textbox 会自动填成文件名，说明框 #description-textarea #textbox。【关键阻断】视频转码未完成（底部「正在处理视频…还剩3分钟」）时，向导不允许进入公开范围：连点 5 次 #next-button 会退回「视频元素」步，公开范围始终打不开。故定时/可见性配置无法在转码前完成，已标 requires_manual_confirm=True——引擎上传+填标题说明后停住，由人工在转码完成后点「继续」到公开范围并选定时。另注：#next-button 在 DOM 中有多个历史步骤残留，必须用 :visible 过滤，否则点中隐藏旧按钮导致导航回退。"
+  },
+  "Instagram": {
+    "publish_url": "https://www.instagram.com/",
+    "media_kinds": [
+      "video",
+      "image"
+    ],
+    "schedule_min_lead_minutes": 10,
+    "schedule_max_ahead_hours": 2160,
+    "login_indicators": [],
+    "file_input_selectors": [
+      "input[type=\"file\"]"
+    ],
+    "tab_switch_selectors": [],
+    "title_selectors": [],
+    "body_selectors": [
+      "textarea[aria-label*=\"caption\" i]",
+      "div[aria-label*=\"caption\" i][contenteditable=\"true\"]"
+    ],
+    "draft_btn_selectors": [],
+    "publish_btn_selectors": [
+      "button:has-text(\"Share\")",
+      "button:has-text(\"分享\")"
+    ],
+    "max_images": 1,
+    "supports_multi_image": false,
+    "page_ready_timeout_ms": 15000,
+    "notes": "网页版创建帖子入口"
+  },
+  "X (Twitter)": {
+    "publish_url": "https://x.com/compose/post",
+    "media_kinds": [
+      "video",
+      "image",
+      "text"
+    ],
+    "login_indicators": [],
+    "file_input_selectors": [
+      "input[type=\"file\"]"
+    ],
+    "tab_switch_selectors": [],
+    "title_selectors": [],
+    "body_selectors": [
+      "div[data-testid=\"tweetTextarea_0\"]"
+    ],
+    "draft_btn_selectors": [],
+    "publish_btn_selectors": [
+      "button[data-testid=\"tweetButton\"]"
+    ],
+    "max_images": 1,
+    "supports_multi_image": false,
+    "page_ready_timeout_ms": 15000,
+    "notes": "图文/视频推文发布"
+  },
+  "抖音": {
+    "publish_url": "https://creator.douyin.com/creator-micro/content/upload",
+    "media_kinds": [
+      "video"
+    ],
+    "schedule_min_lead_minutes": 20,
+    "schedule_max_ahead_hours": 336,
+    "login_indicators": [],
+    "file_input_selectors": [
+      "input[type=\"file\"]"
+    ],
+    "tab_switch_selectors": [],
+    "title_selectors": [
+      "input[placeholder*=\"标题\"]",
+      "input.semi-input"
+    ],
+    "body_selectors": [
+      "div.zone-container[contenteditable=\"true\"]",
+      "div[contenteditable=\"true\"]"
+    ],
+    "draft_btn_selectors": [
+      "button:has-text(\"暂存离开\")",
+      "button:has-text(\"存草稿\")"
+    ],
+    "publish_btn_selectors": [
+      "button:has-text(\"发布\")"
+    ],
+    "max_images": 1,
+    "supports_multi_image": false,
+    "page_ready_timeout_ms": 15000,
+    "notes": "抖音创作者服务平台"
+  },
+  "小红书": {
+    "publish_url": "https://creator.xiaohongshu.com/publish/publish",
+    "media_kinds": [
+      "video",
+      "image"
+    ],
+    "title_max_chars": 20,
+    "schedule_min_lead_minutes": 60,
+    "schedule_max_ahead_hours": 720,
+    "login_indicators": [],
+    "file_input_selectors": [
+      "input[type=\"file\"][accept*=\".jpg\"]",
+      "input[type=\"file\"]"
+    ],
+    "tab_switch_selectors": [
+      "js:上传图文",
+      "text=上传图文"
+    ],
+    "title_selectors": [
+      "input[placeholder*=\"填写标题\"]",
+      "input.d-text"
+    ],
+    "body_selectors": [
+      "div.tiptap.ProseMirror[contenteditable=\"true\"]",
+      "div[contenteditable=\"true\"]"
+    ],
+    "draft_btn_selectors": [
+      "button:has-text(\"暂存离开\")"
+    ],
+    "publish_btn_selectors": [
+      "button:has-text(\"发布\")"
+    ],
+    "max_images": 18,
+    "supports_multi_image": true,
+    "page_ready_timeout_ms": 15000,
+    "schedule_time_format": "%Y-%m-%d %H:%M",
+    "schedule_mode": "local",
+    "schedule_steps": [
+      {
+        "action": "js_click",
+        "value": "css=.post-time-wrapper input[type=\"checkbox\"]",
+        "after_ms": 1200
+      },
+      {
+        "action": "set",
+        "selector": ".date-picker-container input.d-text",
+        "value": "{datetime}",
+        "after_ms": 800
+      },
+      {
+        "action": "cdp_click",
+        "value": "定时发布",
+        "after_ms": 3000
+      }
+    ],
+    "schedule_submit_selectors": [],
+    "notes": "2026-11-19 真机实测（图文模式，URL from=tab_switch）：图片上传框 input[type=file][accept=.jpg,.jpeg,.png,.webp]，其中带 multiple 的一个支持多图；标题 input[placeholder*=填写标题会有更多赞哦]（class=d-text）；正文 div.tiptap.ProseMirror[contenteditable=true][role=textbox]。 【2026-11-19 20:10 复测·定时功能结论更正】同一账号（普通个人号）图文模式与视频模式下，「内容设置」区均无定时开关：只渲染 加入合集 / 添加内容类型声明 / 添加组件（地点·群聊·引用笔记·投票·直播预告·标记朋友·路线·文件）/ 关联活动，`.post-time-wrapper` 与含「定时」文案的节点均不存在，底部按钮恒为「发布」。此前记录的 `.post-time-wrapper input[type=checkbox]` 未能复现，判定为小红书灰度或专业号特权，当前账号不可用。故 schedule_mode=local：改由本机 2026-11-21 20:00 到点自动发布；若账号升级专业号后可改回 auto 复用下述步骤。步骤保留供升级后使用：开关 .post-time-wrapper input[type=checkbox] → .date-picker-container input.d-text（YYYY-MM-DD HH:mm）→ CDP 点「定时发布」。存草稿按钮未抓到。"
+  },
+  "Bilibili": {
+    "publish_url": "https://member.bilibili.com/platform/upload/video/frame",
+    "media_kinds": [
+      "video"
+    ],
+    "schedule_min_lead_minutes": 120,
+    "schedule_max_ahead_hours": 360,
+    "login_indicators": [],
+    "file_input_selectors": [
+      "input[name=\"buploader\"][accept*=\".mp4\"]",
+      "input[type=\"file\"][accept*=\".mp4\"]"
+    ],
+    "tab_switch_selectors": [],
+    "title_selectors": [
+      "input[placeholder*=\"标题\"]"
+    ],
+    "body_selectors": [
+      "div.ql-editor[contenteditable=\"true\"]",
+      "textarea"
+    ],
+    "draft_btn_selectors": [
+      "span:has-text(\"存草稿\")",
+      "button:has-text(\"存草稿\")"
+    ],
+    "publish_btn_selectors": [
+      "span:has-text(\"立即投稿\")",
+      "button:has-text(\"立即投稿\")"
+    ],
+    "max_images": 1,
+    "supports_multi_image": false,
+    "page_ready_timeout_ms": 15000,
+    "notes": "2026-11-19 真机实测：视频上传框 input[name=buploader][accept*=.mp4]（可见、multiple）；另有隐藏视频 input 与 .txt 字幕 input，故精确化避免误中。标题/简介/按钮需上传视频后才渲染，本轮未触达，保留原配置待上传视频后校准。B站为视频投稿，与图文多图场景关联低。"
+  },
+  "视频号": {
+    "publish_url": "https://channels.weixin.qq.com/platform/post/create",
+    "media_kinds": [
+      "video"
+    ],
+    "schedule_min_lead_minutes": 60,
+    "schedule_max_ahead_hours": 720,
+    "login_indicators": [],
+    "file_input_selectors": [
+      "input[type=\"file\"][accept*=video]"
+    ],
+    "tab_switch_selectors": [],
+    "pre_upload_click_selectors": [],
+    "post_upload_click_selectors": [
+      "button:has-text(\"我知道了\")"
+    ],
+    "upload_settle_ms": 30000,
+    "title_selectors": [
+      "input[placeholder*=\"填写短标题\"]"
+    ],
+    "title_max_chars": 16,
+    "body_selectors": [
+      "div[contenteditable]"
+    ],
+    "draft_btn_selectors": [
+      "button:has-text(\"保存草稿\")"
+    ],
+    "publish_btn_selectors": [
+      "button:has-text(\"发表\")"
+    ],
+    "schedule_submit_selectors": [
+      "button:has-text(\"发表\")"
+    ],
+    "max_images": 1,
+    "supports_multi_image": false,
+    "page_ready_timeout_ms": 25000,
+    "schedule_mode": "auto",
+    "schedule_ready_selector": ".post-time-wrap",
+    "schedule_ready_timeout_ms": 300000,
+    "schedule_steps": [
+      {
+        "action": "click",
+        "selector": ".post-time-wrap label:has(.weui-desktop-form__check-content:text-is(\"定时\"))",
+        "after_ms": 1200
+      },
+      {
+        "action": "click",
+        "selector": ".weui-desktop-picker__date-time .weui-desktop-picker__dt >> nth=0",
+        "after_ms": 900
+      },
+      {
+        "action": "click",
+        "selector": ".weui-desktop-picker__table a:text-is(\"{day_plain}\"):not(.weui-desktop-picker__faded):not(.weui-desktop-picker__disabled)",
+        "after_ms": 900
+      },
+      {
+        "action": "click",
+        "selector": ".weui-desktop-picker__date-time .weui-desktop-picker__dt >> nth=1",
+        "after_ms": 900
+      },
+      {
+        "action": "wait",
+        "ms": 600
+      },
+      {
+        "action": "scroll_click",
+        "selector": ".weui-desktop-picker__time__hour li:text-is(\"{hour}\")",
+        "after_ms": 800
+      },
+      {
+        "action": "scroll_click",
+        "selector": ".weui-desktop-picker__time__minute li:text-is(\"{minute}\")",
+        "after_ms": 900
+      }
+    ],
+    "schedule_verify": {
+      "js": "() => { const walk = (root, depth) => { if (depth > 15 || !root) return null; let all = []; try { all = Array.from(root.querySelectorAll('*')); } catch (e) { return null; } for (const el of all) { if (el.shadowRoot) { const hit = walk(el.shadowRoot, depth + 1); if (hit) return hit; } if (el.tagName === 'INPUT' && (el.placeholder || '').indexOf('请选择发表时间') >= 0) { return el.value || ''; } } return null; }; const v = walk(document, 0); return typeof v === 'string' ? v.trim() : ''; }",
+      "tolerance_minutes": 0
+    },
+    "notes": "2026-11-19 22:40 真机实测（直连，账号 第肆堵墙）：页面运行在 WUJIE-APP.wujie_iframe 微前端容器内（整站 shadow DOM），document.querySelectorAll 一律查不到，必须用 Playwright 选择器（自带 shadow 穿透）。【原生定时已可用】「定时发表」不可点的是隐藏的 input[type=radio]（宽高 0，点它必超时）；真正可点的是同 label 内的文字层 span.weui-desktop-form__check-content，点 label 即可选中（实测 radio value=1 checked=true）。发表时间框 readOnly=true 但无需改值，它由同级的 WeUI Picker 驱动：dt 展开日历选日（table a，过去日期带 __disabled、非本月带 __faded 需排除），第二个 dt 展开时间列（ol.weui-desktop-picker__time__hour / __minute 的 li，两位数补零）。实测选完回读输入框值 = 2026-11-21 20:00，稳定不回弹。定时选中后「保存草稿」置灰（页面提示：使用定时发表将无法保存草稿），底部按钮仍为「发表」，点它即按所选时间定时投稿。日程范围约未来 30 天。｜2026-11-20 01:0x 复现与加固：定时时间「设了不生效」的现场证据——点「定时」后输入框默认值 = 当前时间 + 3 小时（整点向下取整，00:19 时即 03:00，与线上那条「将于 2026年11月21日 03:00 发表」完全吻合），证明当次小时/分钟两步没有真正写入；小时列/分钟列是 190px 高的独立滚动盒（ol.weui-desktop-picker__time__hour 内 24 个 li 排到 600px 以上、分钟列 59 个 li 排到 1500px 以上），裸 locator.click 依赖滚动到位，视口不够高时会出现「点了不报错但值不变」。已改为 scroll_click（先 scrollIntoView 居中再看坐标点）并补 wait 600ms，同时新增 schedule_verify：从 input[placeholder*=\"请选择发表时间\"] 回读「YYYY-MM-DD HH:MM」，与目标不一致时引擎拒绝提交。"
+  },
+  "公众号": {
+    "publish_url": "https://mp.weixin.qq.com/cgi-bin/appmsg?t=media/appmsg_edit&action=edit&type=77&isMul=1&lang=zh_CN&token={token}",
+    "media_kinds": [
+      "image",
+      "text"
+    ],
+    "schedule_min_lead_minutes": 5,
+    "schedule_max_ahead_hours": 10080,
+    "token_source_url": "https://mp.weixin.qq.com/",
+    "login_indicators": [],
+    "file_input_selectors": [
+      "input[name=\"file\"][accept*=\"image\"]"
+    ],
+    "tab_switch_selectors": [],
+    "pre_upload_click_selectors": [],
+    "post_upload_click_selectors": [],
+    "upload_settle_ms": 6000,
+    "title_selectors": [
+      "textarea[placeholder*=\"请在这里输入标题\"]",
+      "div.ProseMirror[data-placeholder*=\"标题\"]"
+    ],
+    "body_selectors": [
+      "div.ProseMirror:has(.editor_content_placeholder)",
+      "div.ProseMirror >> nth=1"
+    ],
+    "draft_btn_selectors": [
+      "button:has-text(\"保存为草稿\")"
+    ],
+    "publish_btn_selectors": [
+      "button.mass_send",
+      "button:has-text(\"发表\")"
+    ],
+    "max_images": 20,
+    "supports_multi_image": true,
+    "page_ready_timeout_ms": 25000,
+    "schedule_mode": "local",
+    "requires_manual_confirm": true,
+    "notes": "2026-11-19 21:30 真机实测（直连，账号 AI Brain Lab）：首页「新的创作」区 .new-creation__menu-item 第一项为「文章」，但 Playwright 点击后不跳转（编辑器是 window.open 新窗口，被拦），因此改用直接构造编辑器地址 —— 编辑器必须带一次性 token，故 publish_url 里写 {token}，token_source_url 指向首页，引擎先取 token 再跳转（已验证成功）。编辑器结构：标题 textarea[placeholder*=\"请在这里输入标题\"]（可见）；作者 input（0/8）；正文是第二个 div.ProseMirror（min-height 357px）。底部按钮：保存为草稿 / 预览 / 发表（button.mass_send）。顶部工具栏含「添加音频」「图片」「视频」——公众号本身就能发播客与音频，音频素材不必另找平台。【人工环节】「发表」必须管理员微信扫码确认，无法自动化；本适配器标 requires_manual_confirm=True，引擎填好标题正文后自动点「保存为草稿」并停住，等人扫码发表。注意：草稿箱里会累积草稿，长期使用需定期清理。"
+  },
+  "知乎": {
+    "publish_url": "https://zhuanlan.zhihu.com/write",
+    "media_kinds": [
+      "image",
+      "text"
+    ],
+    "title_max_chars": 100,
+    "schedule_min_lead_minutes": 30,
+    "schedule_max_ahead_hours": 48,
+    "login_indicators": [],
+    "file_input_selectors": [
+      "input.UploadPicture-input",
+      "input[type=\"file\"][accept*=\"image/jpg\"]"
+    ],
+    "tab_switch_selectors": [],
+    "title_selectors": [
+      "textarea[placeholder*=\"请输入标题\"]"
+    ],
+    "body_selectors": [
+      "div.public-DraftEditor-content[contenteditable=\"true\"]"
+    ],
+    "draft_btn_selectors": [],
+    "publish_btn_selectors": [
+      "button:text-is(\"发布\")"
+    ],
+    "max_images": 1,
+    "supports_multi_image": false,
+    "page_ready_timeout_ms": 15000,
+    "notes": "2026-11-19 真机实测：标题 textarea[placeholder*=请输入标题]；正文 div.public-DraftEditor-content[contenteditable=true]；发布按钮必须精确匹配 text-is(\"发布\")，否则 has-text 会误中前面的「发布设置」。图片上传框 input.UploadPicture-input（accept=.jpeg/.jpg/.png）；知乎文章以文字为主，图片可选。无独立存草稿按钮（自动保存+草稿备份）。 【定时发布·2026-11-19 实测】存在：填完标题正文后点左下「发布设置」按钮(button:has-text(\"发布设置\"))，面板内「定时发布」是隐藏 checkbox，点开后弹 Modal「开启定时发布」：日期字段为 .DatePicker-Button（点开 td.Calendar-day 日历，is-disabled 为不可选）、时分是两个下拉、确认按钮 css-14y7lrs。硬限制「定时可选时间为未来 30 分钟 ~ 48 小时」——11-21 20:00 需在 11-19 20:00 之后才可设置。自动化步骤未配置（日历+双下拉选择器仍待校准）。"
+  },
+  "微博": {
+    "publish_url": "https://weibo.com/",
+    "media_kinds": [
+      "video",
+      "image",
+      "text"
+    ],
+    "login_indicators": [],
+    "file_input_selectors": [
+      "input[type=\"file\"][accept*=\"image\"]",
+      "input[type=\"file\"]"
+    ],
+    "tab_switch_selectors": [],
+    "title_selectors": [],
+    "body_selectors": [
+      "textarea[placeholder*=\"有什么新鲜事\"]"
+    ],
+    "draft_btn_selectors": [],
+    "publish_btn_selectors": [
+      "button:has-text(\"发送\")"
+    ],
+    "max_images": 1,
+    "supports_multi_image": false,
+    "page_ready_timeout_ms": 15000,
+    "schedule_mode": "none",
+    "notes": "2026-11-19 真机实测：发布框在首页直接可见，正文 textarea[placeholder*=有什么新鲜事]；图片上传框 input[type=file][accept*=image]（accept 含 image/*,多图,含视频）；发送按钮 button:has-text(发送)（页面唯一）。无标题框（微博正文即全部内容）；无存草稿按钮。多图上限未测，暂保持单图。 【定时发布·2026-11-19 实测】入口存在：发布框工具条时钟图标 svg use[*|href=\"#woo_svg_nav_timer\"]（外层 _timer_ 系列 class）。但点击后弹出「开通会员立享」——定时发布为会员功能，当前账号为普通用户，无法使用。 【2026-11-19 用户决定】不开会员，微博不走本工具定时，由用户另行处理，故 schedule_mode=none。"
+  },
+  "小宇宙": {
+    "publish_url": "https://podcaster.xiaoyuzhoufm.com/",
+    "media_kinds": [
+      "audio"
+    ],
+    "login_indicators": [],
+    "file_input_selectors": [
+      "input[type=\"file\"]"
+    ],
+    "tab_switch_selectors": [],
+    "title_selectors": [
+      "input[placeholder*=\"标题\"]"
+    ],
+    "body_selectors": [
+      "div[contenteditable=\"true\"]",
+      "textarea"
+    ],
+    "draft_btn_selectors": [],
+    "publish_btn_selectors": [],
+    "max_images": 1,
+    "supports_multi_image": false,
+    "page_ready_timeout_ms": 15000,
+    "notes": "小宇宙播客创作者后台"
+  },
+  "喜马拉雅": {
+    "publish_url": "https://studio.ximalaya.com/",
+    "media_kinds": [
+      "audio"
+    ],
+    "login_indicators": [],
+    "file_input_selectors": [
+      "input[type=\"file\"]"
+    ],
+    "tab_switch_selectors": [],
+    "title_selectors": [
+      "input[placeholder*=\"标题\"]"
+    ],
+    "body_selectors": [
+      "textarea",
+      "div[contenteditable=\"true\"]"
+    ],
+    "draft_btn_selectors": [],
+    "publish_btn_selectors": [],
+    "max_images": 1,
+    "supports_multi_image": false,
+    "page_ready_timeout_ms": 15000,
+    "notes": "喜马拉雅创作中心"
+  },
+  "知识星球": {
+    "publish_url": "https://wx.zsxq.com/",
+    "media_kinds": [
+      "image",
+      "text"
+    ],
+    "login_indicators": [],
+    "file_input_selectors": [
+      "input[type=\"file\"]"
+    ],
+    "tab_switch_selectors": [],
+    "title_selectors": [],
+    "body_selectors": [
+      "div[contenteditable=\"true\"]",
+      "textarea"
+    ],
+    "draft_btn_selectors": [],
+    "publish_btn_selectors": [
+      "button:has-text(\"发布\")"
+    ],
+    "max_images": 1,
+    "supports_multi_image": false,
+    "page_ready_timeout_ms": 15000,
+    "notes": "知识星球网页端"
+  }
+}
